@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - VidhyaGuide</title>
+    <script src="js/auth.js"></script>
+    <script>Auth.requireAuth();</script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: rgba(5, 5, 17, 0.95);
+            border-right: 1px solid var(--border);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100%;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .menu-item {
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-sm);
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: 0.3s;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        .logout-btn {
+            margin-top: auto;
+            color: #ef4444;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 3rem;
+        }
+
+        /* Upload Area */
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius-md);
+            padding: 4rem;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        /* Processing Loader */
+        .processing {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 400px;
+        }
+
+        .scanner {
+            width: 100px;
+            height: 100px;
+            border: 2px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .scanner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+            animation: scan 1.5s linear infinite;
+        }
+
+        @keyframes scan {
+            0% {
+                top: 0;
+            }
+
+            100% {
+                top: 100%;
+            }
+        }
+
+        /* Results Grid */
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Circular Progress */
+        .progress-ring {
+            width: 120px;
+            height: 120px;
+        }
+
+        .progress-ring__circle {
+            transition: 0.35s stroke-dashoffset;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+            stroke: var(--primary);
+        }
+
+        .score-card {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .list-check li,
+        .list-warn li {
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .list-check i {
+            color: #10b981;
+        }
+
+        .list-warn i {
+            color: #f59e0b;
+        }
+
+        /* Roadmap */
+        .roadmap-container {
+            margin-top: 2rem;
+        }
+
+        .roadmap-step {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            margin-bottom: 1rem;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 0;
+                padding: 0;
+                overflow: hidden;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1.5rem;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="user-profile">
+                <div class="avatar"><i class="fas fa-user"></i></div>
+                <div>
+                    <div style="font-weight: 600;" id="userName">User</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Free Plan</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="dashboard.html" class="menu-item active"><i class="fas fa-chart-pie"></i> Dashboard</a>
+                <a href="builder.html" class="menu-item"><i class="fas fa-file-alt"></i> Resume Builder</a>
+                <a href="mentor.html" class="menu-item"><i class="fas fa-robot"></i> AI Career Mentor</a>
+                <a href="mentor.html?mode=help" class="menu-item"><i class="fas fa-question-circle"></i> Help &
+                    Guide</a>
+                <div class="menu-item logout-btn" onclick="Dashboard.logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <h1 style="margin-bottom: 0.5rem;">AI Resume Analysis</h1>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">Upload your resume to get instant feedback and
+                career guidance.</p>
+
+            <!-- Upload Section -->
+            <div id="uploadSection">
+                <div class="upload-zone" id="dropZone">
+                    <i class="fas fa-cloud-upload-alt"
+                        style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                    <h3 style="margin-bottom: 0.5rem;">Drag & Drop your Resume</h3>
+                    <p style="color: var(--text-muted);">Supports PDF, DOCX (Max 5MB)</p>
+                    <input type="file" id="resumeInput" hidden accept=".pdf,.doc,.docx,.txt">
+                    <button class="btn btn-primary" style="margin-top: 1.5rem;"
+                        onclick="document.getElementById('resumeInput').click()">Browse Files</button>
+
+                    <div
+                        style="margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1rem; width: 50%; margin-left: auto; margin-right: auto;">
+                        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">Or paste text
+                            directly</p>
+                        <textarea class="form-input"
+                            style="width: 100%; height: 100px; border-radius: 8px; padding: 10px; background: rgba(0,0,0,0.2); color: white;"
+                            placeholder="Paste resume text here..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Processing Section -->
+            <div id="processingSection" class="processing" style="display: none;">
+                <div class="scanner">
+                    <div style="padding: 10px; font-size: 6px; color: var(--text-muted); opacity: 0.5;">
+                        LOREM IPSUM DOLOR SIT AMET<br>
+                        CONSECTETUR ADIPISCING ELIT<br>
+                        SED DO EIUSMOD TEMPOR<br>
+                        INCIDIDUNT UT LABORE
+                    </div>
+                </div>
+                <h3>Analyzing Profile...</h3>
+                <p style="color: var(--text-muted);">Matching skills against 50+ career paths</p>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h2>Analysis Report</h2>
+                    <button class="btn btn-outline" onclick="Dashboard.reset()">Analyze Another</button>
+                </div>
+
+                <div class="results-grid">
+                    <!-- Score Card -->
+                    <div class="glass-panel" style="padding: 2rem;">
+                        <h3 style="margin-bottom: 1.5rem;">ATS Compatibility Score</h3>
+                        <div class="score-card">
+                            <svg class="progress-ring" width="120" height="120">
+                                <circle class="progress-ring__circle" stroke="white" stroke-width="8" fill="transparent"
+                                    r="52" cx="60" cy="60"
+                                    style="stroke-dasharray: 326.726; stroke-dashoffset: 326.726;" />
+                            </svg>
+                            <div>
+                                <div style="font-size: 3rem; font-weight: 700; color: var(--primary);" id="scoreValue">
+                                    0%</div>
+                                <div style="color: var(--text-muted);">Good match for <b style="color:white"
+                                        id="domainName">...</b></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recommended Role -->
+                    <div class="glass-panel"
+                        style="padding: 2rem; background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(217, 70, 239, 0.1));">
+                        <h3 style="margin-bottom: 0.5rem;">Recommended Role</h3>
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--accent); margin-bottom: 1rem;"
+                            id="jobRole">
+                            Loading...
+                        </div>
+                        <p style="color: var(--text-muted);">Based on your identified skills and experience level.</p>
+                    </div>
+                </div>
+
+                <div class="results-grid">
+                    <div class="glass-panel" style="padding: 2rem;">
+                        <h3 style="margin-bottom: 1rem;">Detected Skills</h3>
+                        <ul class="list-check" id="skillsList"></ul>
+                    </div>
+                    <div class="glass-panel" style="padding: 2rem;">
+                        <h3 style="margin-bottom: 1rem;">Missing Skills</h3>
+                        <ul class="list-warn" id="gapList"></ul>
+                    </div>
+                </div>
+
+                <div class="roadmap-container">
+                    <h3 style="margin-bottom: 1.5rem;">Recommended Career Path</h3>
+                    <div id="roadmapSteps"></div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/dashboard.js"></script>
+</body>
+
+</html>

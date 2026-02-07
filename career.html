@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VidhyaGuide - AI Career Mentor</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- FontAwesome for Icons (CDNs are allowed in static/public sites usuallly, utilizing simple placeholders if blocked) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container nav">
+            <a href="#" class="logo">VidhyaGuide<span style="color:var(--primary)">.ai</span></a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="#features" class="nav-link">Features</a></li>
+                    <li><a href="#mentor" class="nav-link">AI Mentor</a></li>
+                    <li><a href="#pricing" class="nav-link">Pricing</a></li>
+                </ul>
+            </nav>
+            <a href="auth.html" class="btn btn-primary">Get Started</a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="start">
+        <div class="container hero-content">
+            <div class="hero-badge">✨ AI-Powered Career Growth</div>
+            <h1 class="hero-title">
+                Your Personal AI <br>
+                <span>Career Architect</span>
+            </h1>
+            <p class="hero-desc">
+                Stop guessing. Start growing. VidhyaGuide analyzes your resume, plans your career path, and prepares you
+                for interviews with advanced AI.
+            </p>
+            <div class="hero-actions">
+                <a href="auth.html" class="btn btn-primary">Talk to AI Mentor</a>
+                <button class="btn btn-outline" onclick="window.location.href='#features'">Explore Tools</button>
+            </div>
+        </div>
+
+        <!-- Decoration Elements -->
+        <div class="floating"
+            style="position: absolute; top: 20%; left: 10%; width: 60px; height: 60px; background: rgba(99, 102, 241, 0.1); border-radius: 50%; filter: blur(5px);">
+        </div>
+        <div class="floating"
+            style="position: absolute; bottom: 30%; right: 15%; width: 100px; height: 100px; background: rgba(217, 70, 239, 0.1); border-radius: 50%; filter: blur(10px); animation-delay: 1s;">
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Everything you need to succeed</h2>
+                <p style="color: var(--text-muted)">Complete toolkit for the modern job seeker.</p>
+            </div>
+
+            <div class="grid">
+                <!-- Feature 1 -->
+                <div class="glass-panel feature-card">
+                    <div class="icon-box">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3 class="feature-title">AI Career Mentor</h3>
+                    <p class="feature-desc">Get 24/7 guidance on career switches, skill gaps, and industry trends
+                        tailored to your profile.</p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="glass-panel feature-card">
+                    <div class="icon-box">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <h3 class="feature-title">Smart Resume Analyzer</h3>
+                    <p class="feature-desc">Upload your resume and get instant, actionable scoring based on ATS
+                        algorithms.</p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="glass-panel feature-card">
+                    <div class="icon-box">
+                        <i class="fas fa-magic"></i>
+                    </div>
+                    <h3 class="feature-title">Auto Resume Builder</h3>
+                    <p class="feature-desc">Build a professional, ATS-friendly resume in minutes using our AI content
+                        suggestions.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer
+        style="text-align: center; padding: 2rem; border-top: 1px solid var(--border); margin-top: 4rem; color: var(--text-muted);">
+        <p>&copy; 2024 VidhyaGuide. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

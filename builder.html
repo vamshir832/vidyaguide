@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Builder - VidhyaGuide</title>
+    <script src="js/auth.js"></script>
+    <script>Auth.requireAuth();</script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar (Duplicate) */
+        .sidebar {
+            width: 260px;
+            background: rgba(5, 5, 17, 0.95);
+            border-right: 1px solid var(--border);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100%;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .menu-item {
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-sm);
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        /* Builder Layout */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .builder-workspace {
+            display: flex;
+            gap: 2rem;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .editor-panel {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 1rem;
+        }
+
+        .preview-panel {
+            flex: 1.2;
+            background: #2a2a40;
+            border-radius: var(--radius-md);
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        /* Form Styling */
+        .section-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-lbl {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .form-inp {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+            padding: 0.6rem;
+            border-radius: 4px;
+            color: white;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .form-inp:focus {
+            border-color: var(--primary);
+        }
+
+        textarea.form-inp {
+            resize: vertical;
+            height: 80px;
+        }
+
+        /* Resume A4 Preview */
+        .resume-page {
+            width: 210mm;
+            min-height: 297mm;
+            background: white;
+            color: #333;
+            padding: 25mm;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            font-family: 'Times New Roman', serif;
+            transform: scale(0.8);
+            transform-origin: top center;
+        }
+
+        /* Resume Internal Styles */
+        .res-header {
+            text-align: center;
+            border-bottom: 2px solid #333;
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .res-name {
+            font-size: 24pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .res-contact {
+            font-size: 10pt;
+            margin-bottom: 5px;
+        }
+
+        .res-section {
+            margin-bottom: 1.2rem;
+        }
+
+        .res-section-title {
+            font-size: 12pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-bottom: 1px solid #ccc;
+            margin-bottom: 0.5rem;
+            padding-bottom: 2px;
+        }
+
+        .res-item {
+            margin-bottom: 0.8rem;
+        }
+
+        .res-item-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 11pt;
+        }
+
+        .res-item-sub {
+            font-style: italic;
+            font-size: 10pt;
+            margin-bottom: 2px;
+        }
+
+        .res-item-desc {
+            font-size: 10pt;
+            line-height: 1.4;
+        }
+
+        .res-list {
+            padding-left: 1.2rem;
+            margin: 0;
+        }
+
+        .res-list li {
+            list-style: disc;
+        }
+
+        /* Print Override */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            .resume-page,
+            .resume-page * {
+                visibility: visible;
+            }
+
+            .resume-page {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 20mm;
+                box-shadow: none;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="user-profile">
+                <div class="avatar"><i class="fas fa-user"></i></div>
+                <div>
+                    <div style="font-weight: 600;" id="userName">User</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Free Plan</div>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <a href="dashboard.html" class="menu-item"><i class="fas fa-chart-pie"></i> Dashboard</a>
+                <a href="builder.html" class="menu-item active"><i class="fas fa-file-alt"></i> Resume Builder</a>
+                <a href="mentor.html" class="menu-item"><i class="fas fa-robot"></i> AI Career Mentor</a>
+                <a href="mentor.html?mode=help" class="menu-item"><i class="fas fa-question-circle"></i> Help &
+                    Guide</a>
+                <div class="menu-item logout-btn" onclick="Auth.logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2>Resume Builder</h2>
+                <div style="display: flex; gap: 1rem; align-items:center;">
+                    <div style="display:flex; align-items:center; gap:0.5rem;">
+                        <span style="color:var(--text-muted); font-size:0.9rem;">Style:</span>
+                        <select onchange="Builder.changeTemplate(this.value)" class="form-inp"
+                            style="width: auto; padding: 0.5rem; background: var(--bg-card);">
+                            <option value="classic">Classic</option>
+                            <option value="modern">Modern</option>
+                            <option value="minimal">Minimal</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-outline" onclick="Builder.fillDemo()">Auto-Fill Demo</button>
+                    <button class="btn btn-primary" onclick="Builder.downloadPDF()"><i class="fas fa-download"></i>
+                        Download PDF</button>
+                </div>
+            </div>
+
+            <div class="builder-workspace">
+                <!-- Editor -->
+                <div class="editor-panel">
+
+                    <!-- AI Generator -->
+                    <div class="section-box"
+                        style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(217, 70, 239, 0.1)); border-color: var(--primary);">
+                        <div class="section-title"><i class="fas fa-magic"></i> AI Writer</div>
+                        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">Enter your target
+                            role, and our AI will draft a professional resume for you.</p>
+                        <div class="form-row">
+                            <input type="text" class="form-inp" id="aiRole"
+                                placeholder="e.g. Data Scientist, Product Manager">
+                            <button class="btn btn-primary" onclick="Builder.generateAI()">Generate <i
+                                    class="fas fa-bolt"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Personal Info -->
+                    <div class="section-box">
+                        <div class="section-title"><i class="fas fa-user-circle"></i> Personal Info</div>
+                        <div class="form-row">
+                            <div>
+                                <label class="form-lbl">Full Name</label>
+                                <input type="text" class="form-inp" id="inpName" placeholder="John Doe">
+                            </div>
+                            <div>
+                                <label class="form-lbl">Job Title</label>
+                                <input type="text" class="form-inp" id="inpTitle" placeholder="Software Engineer">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div>
+                                <label class="form-lbl">Email</label>
+                                <input type="text" class="form-inp" id="inpEmail" placeholder="john@example.com">
+                            </div>
+                            <div>
+                                <label class="form-lbl">Phone</label>
+                                <input type="text" class="form-inp" id="inpPhone" placeholder="+1 234 567 890">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-lbl">Address / LinkedIn</label>
+                            <input type="text" class="form-inp" id="inpLink"
+                                placeholder="San Francisco, CA | linkedin.com/in/johndoe">
+                        </div>
+                    </div>
+
+                    <!-- Summary -->
+                    <div class="section-box">
+                        <div class="section-title"><i class="fas fa-align-left"></i> Professional Summary</div>
+                        <textarea class="form-inp" id="inpSummary"
+                            placeholder="Experienced software engineer with a passion for..."></textarea>
+                    </div>
+
+                    <!-- Experience 1 -->
+                    <div class="section-box">
+                        <div class="section-title"><i class="fas fa-briefcase"></i> Experience</div>
+                        <div class="form-row">
+                            <input type="text" class="form-inp" id="inpExpRole" placeholder="Senior Developer">
+                            <input type="text" class="form-inp" id="inpExpCompany" placeholder="Tech Corp">
+                        </div>
+                        <div class="form-row">
+                            <input type="text" class="form-inp" id="inpExpDate" placeholder="Jan 2020 - Present">
+                        </div>
+                        <textarea class="form-inp" id="inpExpDesc"
+                            placeholder="• Led a team of 5 developers..."></textarea>
+                    </div>
+
+                    <!-- Education -->
+                    <div class="section-box">
+                        <div class="section-title"><i class="fas fa-graduation-cap"></i> Education</div>
+                        <div class="form-row">
+                            <input type="text" class="form-inp" id="inpEduDegree" placeholder="B.S. Computer Science">
+                            <input type="text" class="form-inp" id="inpEduSchool" placeholder="University of Tech">
+                        </div>
+                        <input type="text" class="form-inp" id="inpEduDate" placeholder="2016 - 2020">
+                    </div>
+
+                    <!-- Skills -->
+                    <div class="section-box">
+                        <div class="section-title"><i class="fas fa-tools"></i> Skills</div>
+                        <textarea class="form-inp" id="inpSkills"
+                            placeholder="JavaScript, React, Node.js, Python, AWS..."></textarea>
+                    </div>
+
+                </div>
+
+                <!-- Preview -->
+                <div class="preview-panel">
+                    <div class="resume-page" id="resumePreview">
+                        <div class="res-header">
+                            <div class="res-name" id="prevName">Your Name</div>
+                            <div class="res-contact">
+                                <span id="prevTitle">Job Title</span> |
+                                <span id="prevEmail">email@example.com</span> |
+                                <span id="prevPhone">123-456-7890</span>
+                            </div>
+                            <div class="res-contact" id="prevLink">Location | LinkedIn</div>
+                        </div>
+
+                        <div class="res-section">
+                            <div class="res-section-title">Professional Summary</div>
+                            <div class="res-item-desc" id="prevSummary">
+                                Experienced professional with a strong background in...
+                            </div>
+                        </div>
+
+                        <div class="res-section">
+                            <div class="res-section-title">Experience</div>
+                            <div class="res-item">
+                                <div class="res-item-header">
+                                    <span id="prevExpRole">Role Name</span>
+                                    <span id="prevExpDate">Dates</span>
+                                </div>
+                                <div class="res-item-sub" id="prevExpCompany">Company Name</div>
+                                <div class="res-item-desc" id="prevExpDesc">
+                                    • Achievement or responsibility goes here...
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="res-section">
+                            <div class="res-section-title">Education</div>
+                            <div class="res-item">
+                                <div class="res-item-header">
+                                    <span id="prevEduDegree">Degree Name</span>
+                                    <span id="prevEduDate">Dates</span>
+                                </div>
+                                <div class="res-item-sub" id="prevEduSchool">School Name</div>
+                            </div>
+                        </div>
+
+                        <div class="res-section">
+                            <div class="res-section-title">Skills</div>
+                            <div class="res-item-desc" id="prevSkills">
+                                List of your technical and soft skills...
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/builder.js"></script>
+    <script>
+        // Init User Name
+        const user = Auth.getCurrentUser();
+        if (user) document.getElementById('userName').innerText = user.name;
+        else Auth.requireAuth();
+    </script>
+</body>
+
+</html>

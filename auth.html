@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login / Signup - VidhyaGuide</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 450px;
+            padding: 2.5rem;
+            background: rgba(20, 20, 40, 0.7);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: white;
+            font-family: inherit;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .switch-auth {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .switch-auth a {
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Background Elements -->
+    <div class="floating"
+        style="position: fixed; top: -100px; right: -100px; width: 400px; height: 400px; background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%); border-radius: 50%; opacity: 0.3; z-index: -1;">
+    </div>
+    <div class="floating"
+        style="position: fixed; bottom: -100px; left: -100px; width: 300px; height: 300px; background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%); border-radius: 50%; opacity: 0.2; z-index: -1; animation-delay: 2s;">
+    </div>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h2 id="authTitle">Welcome Back</h2>
+                <p style="color: var(--text-muted);">Access your AI Career Mentor</p>
+            </div>
+
+            <div id="errorBox" class="error-msg"></div>
+
+            <form id="authForm">
+                <div class="form-group" id="nameGroup" style="display: none;">
+                    <label class="form-label">Full Name</label>
+                    <div style="position: relative;">
+                        <input type="text" id="name" class="form-input" placeholder="e.g. John Doe">
+                        <i class="fas fa-user"
+                            style="position: absolute; right: 15px; top: 12px; color: var(--text-muted);"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <div style="position: relative;">
+                        <input type="email" id="email" class="form-input" placeholder="name@example.com" required>
+                        <i class="fas fa-envelope"
+                            style="position: absolute; right: 15px; top: 12px; color: var(--text-muted);"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div style="position: relative;">
+                        <input type="password" id="password" class="form-input" placeholder="••••••••" required>
+                        <i class="fas fa-lock"
+                            style="position: absolute; right: 15px; top: 12px; color: var(--text-muted);"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+            </form>
+
+            <div class="switch-auth">
+                <span id="switchText">Don't have an account?</span>
+                <a id="switchBtn" onclick="toggleAuth()">Sign Up</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        // Check if already logged in
+        if (Auth.getCurrentUser()) {
+            window.location.href = 'dashboard.html';
+        }
+
+        let isLogin = true;
+        const form = document.getElementById('authForm');
+        const nameGroup = document.getElementById('nameGroup');
+        const title = document.getElementById('authTitle');
+        const switchText = document.getElementById('switchText');
+        const switchBtn = document.getElementById('switchBtn');
+        const submitBtn = form.querySelector('button');
+
+        function toggleAuth() {
+            isLogin = !isLogin;
+            nameGroup.style.display = isLogin ? 'none' : 'block';
+            title.innerText = isLogin ? 'Welcome Back' : 'Create Account';
+            submitBtn.innerText = isLogin ? 'Login' : 'Sign Up';
+            switchText.innerText = isLogin ? "Don't have an account?" : "Already have an account?";
+            switchBtn.innerText = isLogin ? 'Sign Up' : 'Login';
+            document.getElementById('name').required = !isLogin;
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorBox = document.getElementById('errorBox');
+            errorBox.style.display = 'none';
+
+            let result;
+            if (isLogin) {
+                result = Auth.login(email, password);
+            } else {
+                const name = document.getElementById('name').value;
+                result = Auth.register(name, email, password);
+            }
+
+            if (result.success) {
+                window.location.href = 'dashboard.html';
+            } else {
+                errorBox.innerText = result.message;
+                errorBox.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+
+</html>
